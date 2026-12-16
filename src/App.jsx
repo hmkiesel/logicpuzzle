@@ -1,16 +1,16 @@
 import React from "react";
 import "./App.css";
-import styled from "@emotion/styled";
+import { styled } from "@mui/material/styles";
 import { useTheme } from "./theme/ThemeContext";
 import Board from "./components/Board";
 import game1 from "./data/game1";
 
-const Wrapper = styled("div")`
-  background: ${(props) => props.theme.background.main};
-  width: 100vw;
-  height: 100vh;
-  color: ${(props) => props.theme.body};
-`;
+const Wrapper = styled("div")((props) => ({
+  background: props.theme.background.main,
+  width: "100vw",
+  height: "100vh",
+  color: props.theme.body,
+}));
 
 const Game = () => {
   const ThemeState = useTheme();

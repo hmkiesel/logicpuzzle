@@ -1,17 +1,17 @@
 import React, { useMemo } from "react";
-import styled from "@emotion/styled";
+import { styled } from "@mui/material/styles";
 import BoardSegment from "./BoardSegment";
 import HintList from "./HintList";
 import { SQUARE_STATUS, REGION } from "./constants";
 import { useState } from "react";
 
-const HintsBorder = styled("div")`
-  margin: 0px 0px 0px 50px;
-  padding: 15px;
-  max-width: 500px;
-  min-width: 350px;
-  background: ${(props) => props.theme.background.paper};
-`;
+const HintsBorder = styled("div")((props) => ({
+  marginLeft: "50px",
+  padding: "15px",
+  maxWidth: "500px",
+  minWidth: "350px",
+  background: props.theme.background.paper,
+}));
 
 const Board = (props) => {
   const [squares, setSquares] = useState(Array(25).fill(SQUARE_STATUS.NONE));

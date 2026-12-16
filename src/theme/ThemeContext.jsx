@@ -1,6 +1,6 @@
 import React from "react";
-import { ThemeProvider as EmotionThemeProvider } from "emotion-theming";
-import { theme, MODE } from "./Theme.js";
+import { ThemeProvider as MuiThemeProvider } from "@mui/material";
+import { theme, MODE } from "./Theme";
 
 const defaultContextData = {
   dark: false,
@@ -42,7 +42,7 @@ const ThemeProvider = ({ children }) => {
 
   const computedTheme = themeState.dark ? theme(MODE.DARK) : theme(MODE.LIGHT);
   return (
-    <EmotionThemeProvider theme={computedTheme}>
+    <MuiThemeProvider theme={computedTheme}>
       <ThemeContext.Provider
         value={{
           dark: themeState.dark,
@@ -51,7 +51,7 @@ const ThemeProvider = ({ children }) => {
       >
         {children}
       </ThemeContext.Provider>
-    </EmotionThemeProvider>
+    </MuiThemeProvider>
   );
 };
 
