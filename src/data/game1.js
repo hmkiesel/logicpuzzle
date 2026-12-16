@@ -8,6 +8,7 @@ export default {
     "Of the trainee with the 9:00am class and the student with the 12 noon class, one is Mr. Keller's trainee and the other is Casey.",
     "Mrs. Mueller's trainee has the 1:00pm class.",
   ],
+  size: 25,
   answers: [
     [2, 3, 17],
     [6, 7, 11],

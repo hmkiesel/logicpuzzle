@@ -16,21 +16,21 @@ const HintsBorder = styled("div")`
 const Board = (props) => {
   const [squares, setSquares] = useState(Array(25).fill(SQUARE_STATUS.NONE));
   const [squaresLeft, setSquaresLeft] = useState(
-    Array(25).fill(SQUARE_STATUS.NONE),
+    Array(props.game.size).fill(SQUARE_STATUS.NONE),
   );
   const [squaresBottom, setSquaresBottom] = useState(
-    Array(25).fill(SQUARE_STATUS.NONE),
+    Array(props.game.size).fill(SQUARE_STATUS.NONE),
   );
   const [lastClickedSquare, setLastClickedSquare] = useState(0);
   const [lastClickedRegion, setLastClickedRegion] = useState(REGION.CENTER);
   const [prevSquares, setPrevSquares] = useState(
-    Array(25).fill(SQUARE_STATUS.NONE),
+    Array(props.game.size).fill(SQUARE_STATUS.NONE),
   );
   const [prevSquaresLeft, setPrevSquaresLeft] = useState(
-    Array(25).fill(SQUARE_STATUS.NONE),
+    Array(props.game.size).fill(SQUARE_STATUS.NONE),
   );
   const [prevSquaresBottom, setPrevSquaresBottom] = useState(
-    Array(25).fill(SQUARE_STATUS.NONE),
+    Array(props.game.size).fill(SQUARE_STATUS.NONE),
   );
   const [status, setStatus] = useState("");
 
@@ -56,21 +56,21 @@ const Board = (props) => {
   }, [squares, squaresLeft, squaresBottom, props.game.answers]);
 
   const handleClick = (i, region) => {
-    let squares,
-      prevSquares = [];
+    let regionSquares,
+      prevRegionSquares = [];
 
     switch (region) {
       case REGION.CENTER:
-        squares = [...squares];
-        prevSquares = [...prevSquares];
+        regionSquares = [...squares];
+        prevRegionSquares = [...prevSquares];
         break;
       case REGION.LEFT:
-        squares = [...squaresLeft];
-        prevSquares = [...prevSquaresLeft];
+        regionSquares = [...squaresLeft];
+        prevRegionSquares = [...prevSquaresLeft];
         break;
       case REGION.BOTTOM:
-        squares = [...squaresBottom];
-        prevSquares = [...prevSquaresBottom];
+        regionSquares = [...squaresBottom];
+        prevRegionSquares = [...prevSquaresBottom];
         break;
       default:
         break;
@@ -79,18 +79,18 @@ const Board = (props) => {
     if (
       i === lastClickedSquare &&
       region === lastClickedRegion &&
-      squares[i] === SQUARE_STATUS.YES
+      regionSquares[i] === SQUARE_STATUS.YES
     ) {
-      prevSquares[i] = (squares[i] + 1) % 3;
+      prevRegionSquares[i] = (regionSquares[i] + 1) % 3;
       switch (region) {
         case REGION.CENTER:
-          setSquares(prevSquares);
+          setSquares(prevRegionSquares);
           break;
         case REGION.LEFT:
-          setSquaresLeft(prevSquares);
+          setSquaresLeft(prevRegionSquares);
           break;
         case REGION.BOTTOM:
-          setSquaresBottom(prevSquares);
+          setSquaresBottom(prevRegionSquares);
           break;
         default:
           break;
@@ -98,18 +98,18 @@ const Board = (props) => {
       setStatus("");
       return;
     }
-    const LastSquares = [...squares];
+    const LastSquares = [...regionSquares];
 
-    squares[i] = (squares[i] + 1) % 3;
+    regionSquares[i] = (regionSquares[i] + 1) % 3;
 
-    if (squares[i] === SQUARE_STATUS.YES) {
+    if (regionSquares[i] === SQUARE_STATUS.YES) {
       let otherGreen = false;
       let startRow = Math.floor(i / 5) * 5;
 
       for (let k = startRow; k < startRow + 5; k++) {
-        if (k !== i && squares[k] === SQUARE_STATUS.NONE) {
-          squares[k] = SQUARE_STATUS.NO;
-        } else if (k !== i && squares[k] === SQUARE_STATUS.YES) {
+        if (k !== i && regionSquares[k] === SQUARE_STATUS.NONE) {
+          regionSquares[k] = SQUARE_STATUS.NO;
+        } else if (k !== i && regionSquares[k] === SQUARE_STATUS.YES) {
           otherGreen = true;
         }
       }
@@ -118,9 +118,9 @@ const Board = (props) => {
         let offset = i - startRow;
         for (let j = 0; j < 5; j++) {
           let k = j * 5 + offset;
-          if (k !== i && squares[k] === SQUARE_STATUS.NONE) {
-            squares[k] = SQUARE_STATUS.NO;
-          } else if (k !== i && squares[k] === SQUARE_STATUS.YES) {
+          if (k !== i && regionSquares[k] === SQUARE_STATUS.NONE) {
+            regionSquares[k] = SQUARE_STATUS.NO;
+          } else if (k !== i && regionSquares[k] === SQUARE_STATUS.YES) {
             otherGreen = true;
           }
         }
@@ -135,15 +135,15 @@ const Board = (props) => {
     }
     switch (region) {
       case REGION.CENTER:
-        setSquares(squares);
+        setSquares(regionSquares);
         setPrevSquares(LastSquares);
         break;
       case REGION.LEFT:
-        setSquaresLeft(squares);
+        setSquaresLeft(regionSquares);
         setPrevSquaresLeft(LastSquares);
         break;
       case REGION.BOTTOM:
-        setSquaresBottom(squares);
+        setSquaresBottom(regionSquares);
         setPrevSquaresBottom(LastSquares);
         break;
       default:
@@ -152,6 +152,35 @@ const Board = (props) => {
     setLastClickedSquare(i);
     setLastClickedRegion(region);
     setStatus("");
+  };
+
+  const clearBoard = () => {
+    setLastClickedRegion();
+    setPrevSquares([...squares]);
+    setPrevSquaresLeft([...squaresLeft]);
+    setPrevSquaresBottom([...squaresBottom]);
+    setSquares(Array(props.game.size).fill(SQUARE_STATUS.NONE));
+    setSquaresBottom(Array(props.game.size).fill(SQUARE_STATUS.NONE));
+    setSquaresLeft(Array(props.game.size).fill(SQUARE_STATUS.NONE));
+    setLastClickedRegion(null);
+  };
+
+  const undoBoard = () => {
+    switch (lastClickedRegion) {
+      case REGION.CENTER:
+        setSquares([...prevSquares]);
+        break;
+      case REGION.LEFT:
+        setSquaresLeft([...prevSquaresLeft]);
+        break;
+      case REGION.BOTTOM:
+        setSquaresBottom([...prevSquaresBottom]);
+        break;
+      default:
+        setSquares([...prevSquares]);
+        setSquaresLeft([...prevSquaresLeft]);
+        setSquaresBottom([...prevSquaresBottom]);
+    }
   };
 
   const renderTopLabels = () => {
@@ -179,6 +208,10 @@ const Board = (props) => {
 
   return (
     <div className="gameBox">
+      <div>
+        <button onClick={clearBoard}>clear</button>
+        <button onClick={undoBoard}>undo</button>
+      </div>
       <div className="gameList">
         <div>
           {renderTopLabels()}
