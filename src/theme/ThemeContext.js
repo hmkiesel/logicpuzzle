@@ -1,10 +1,10 @@
 import React from "react";
 import { ThemeProvider as EmotionThemeProvider } from "emotion-theming";
-import theme from "./Theme.js";
+import { theme, MODE } from "./Theme.js";
 
 const defaultContextData = {
   dark: false,
-  toggle: () => {}
+  toggle: () => {},
 };
 
 const ThemeContext = React.createContext(defaultContextData);
@@ -13,14 +13,14 @@ const useTheme = () => React.useContext(ThemeContext);
 const useEffectDarkMode = () => {
   const [themeState, setThemeState] = React.useState({
     dark: false,
-    hasThemeLoaded: false
+    hasThemeLoaded: false,
   });
   React.useEffect(() => {
-    const isDark = localStorage.getItem("dark") === "true"; //if doesn't work, try: JSON.stringify(true);
+    const isDark = localStorage.getItem("dark") === "true";
     setThemeState({
       ...themeState,
       dark: isDark,
-      hasThemeLoaded: true
+      hasThemeLoaded: true,
     });
   }, []);
 
@@ -35,19 +35,18 @@ const ThemeProvider = ({ children }) => {
   }
 
   const toggle = () => {
-    console.log(themeState);
     const dark = !themeState.dark;
     localStorage.setItem("dark", JSON.stringify(dark));
     setThemeState({ ...themeState, dark });
   };
 
-  const computedTheme = themeState.dark ? theme("dark") : theme("light");
+  const computedTheme = themeState.dark ? theme(MODE.DARK) : theme(MODE.LIGHT);
   return (
     <EmotionThemeProvider theme={computedTheme}>
       <ThemeContext.Provider
         value={{
           dark: themeState.dark,
-          toggle
+          toggle,
         }}
       >
         {children}

@@ -1,0 +1,284 @@
+import React from "react";
+import styled from "@emotion/styled";
+import BoardSegment from "./BoardSegment";
+import HintList from "./HintList";
+import { SQUARE_STATUS, REGION } from "./constants";
+
+const HintsBorder = styled("div")`
+  margin: 0px 0px 0px 50px;
+  padding: 15px;
+  max-width: 500px;
+  min-width: 350px;
+  background: ${(props) => props.theme.background.paper};
+`;
+
+class Board extends React.Component {
+  constructor(props) {
+    super(props);
+    let hints = [
+      "Mrs. Mueller's student isn't Shelley.",
+      "Mr. French's student has the 10:00am class.",
+      "The trainee with the 11:00am class is either Willard or Mr. French's student.",
+      "Of the student with the 12 noon class and Tricia, one is Mr. Duke's student and the other is Mr. Keller's trainee.",
+      "Of the trainee with the 9:00am class and the student with the 12 noon class, one is Mr. Keller's trainee and the other is Casey.",
+      "Mrs. Mueller's trainee has the 1:00pm class.",
+    ]; //hints should be read from database/file
+
+    let answers = [
+      [2, 3, 17],
+      [6, 7, 11],
+      [14, 14, 24],
+      [15, 15, 0],
+      [23, 21, 8],
+    ]; //answers should be read from database/file
+
+    let topLabels = [
+      "Mr Duke",
+      "Mr French",
+      "Mr Keller",
+      "Mrs Mueller",
+      "Mr Underwood",
+      "Casey",
+      "Nettie",
+      "Shelley",
+      "Tricia",
+      "Willard",
+    ];
+
+    let sideLabels = [
+      "9:00am",
+      "10:00am",
+      "11:00am",
+      "12 noon",
+      "1:00pm",
+      "Casey",
+      "Nettie",
+      "Shelley",
+      "Tricia",
+      "Willard",
+    ];
+
+    this.state = {
+      squares: Array(25).fill(SQUARE_STATUS.NONE),
+      squaresLeft: Array(25).fill(SQUARE_STATUS.NONE),
+      squaresBottom: Array(25).fill(SQUARE_STATUS.NONE),
+      lastClickedSquare: 0,
+      lastClickedRegion: REGION.CENTER,
+      prevSquares: Array(25).fill(SQUARE_STATUS.NONE),
+      prevSquaresLeft: Array(25).fill(SQUARE_STATUS.NONE),
+      prevSquaresBottom: Array(25).fill(SQUARE_STATUS.NONE),
+      topLabels: topLabels,
+      sideLabels: sideLabels,
+      status: "",
+      hints: hints,
+      answers: answers,
+      solved: false,
+    };
+
+    this.handleClick = this.handleClick.bind(this);
+  }
+
+  checkAnswers() {
+    let solved = true;
+
+    for (let i = 0; i < this.state.answers.length; i++) {
+      let answer = this.state.answers[i];
+      if (
+        this.state.squares[answer[0]] !== SQUARE_STATUS.YES ||
+        (this.state.squaresLeft[answer[1]] !== SQUARE_STATUS.YES &&
+          this.state.squaresBottom[answer[2]] !== SQUARE_STATUS.YES) ||
+        (this.state.squaresLeft[answer[1]] === SQUARE_STATUS.YES &&
+          this.state.squaresBottom[answer[2]] === SQUARE_STATUS.NO) ||
+        (this.state.squaresLeft[answer[1]] === SQUARE_STATUS.NO &&
+          this.state.squaresBottom[answer[2]] === SQUARE_STATUS.YES)
+      ) {
+        solved = false;
+        break;
+      }
+    }
+    return solved;
+  }
+
+  handleClick(i, region) {
+    const squares =
+      region === REGION.CENTER
+        ? this.state.squares.slice()
+        : region === REGION.LEFT
+          ? this.state.squaresLeft.slice()
+          : this.state.squaresBottom.slice();
+
+    const prevSquares =
+      region === REGION.CENTER
+        ? this.state.prevSquares.slice()
+        : region === REGION.LEFT
+          ? this.state.prevSquaresLeft.slice()
+          : this.state.prevSquaresBottom.slice();
+
+    if (
+      i === this.state.lastClickedSquare &&
+      region === this.state.lastClickedRegion &&
+      squares[i] === SQUARE_STATUS.YES
+    ) {
+      prevSquares[i] = (squares[i] + 1) % 3;
+      switch (region) {
+        case REGION.CENTER:
+          this.setState({
+            squares: prevSquares,
+            status: "",
+          });
+          break;
+        case REGION.LEFT:
+          this.setState({
+            squaresLeft: prevSquares,
+            status: "",
+          });
+          break;
+        case REGION.BOTTOM:
+          this.setState({
+            squaresBottom: prevSquares,
+            status: "",
+          });
+          break;
+        default:
+          break;
+      }
+      return;
+    }
+    const LastSquares = squares.slice();
+
+    squares[i] = (squares[i] + 1) % 3;
+
+    if (squares[i] === SQUARE_STATUS.YES) {
+      let otherGreen = false;
+      let startRow = Math.floor(i / 5) * 5;
+
+      for (let k = startRow; k < startRow + 5; k++) {
+        if (k !== i && squares[k] === SQUARE_STATUS.NONE) {
+          squares[k] = SQUARE_STATUS.NO;
+        } else if (k !== i && squares[k] === SQUARE_STATUS.YES) {
+          otherGreen = true;
+        }
+      }
+
+      if (!otherGreen) {
+        let offset = i - startRow;
+        for (let j = 0; j < 5; j++) {
+          let k = j * 5 + offset;
+          if (k !== i && squares[k] === SQUARE_STATUS.NONE) {
+            squares[k] = SQUARE_STATUS.NO;
+          } else if (k !== i && squares[k] === SQUARE_STATUS.YES) {
+            otherGreen = true;
+          }
+        }
+      }
+
+      if (otherGreen) {
+        let status =
+          "only one square can be selected in each row/column. Unselect the previously selected square before setting a new one.";
+        this.setState({ status: status });
+        return;
+      }
+    }
+    switch (region) {
+      case REGION.CENTER:
+        this.setState({
+          squares: squares,
+          lastClickedSquare: i,
+          lastClickedRegion: region,
+          prevSquares: LastSquares,
+          status: "",
+        });
+        break;
+      case REGION.LEFT:
+        this.setState({
+          squaresLeft: squares,
+          lastClickedSquare: i,
+          lastClickedRegion: region,
+          prevSquaresLeft: LastSquares,
+          status: "",
+        });
+        break;
+      case REGION.BOTTOM:
+        this.setState({
+          squaresBottom: squares,
+          lastClickedSquare: i,
+          lastClickedRegion: region,
+          prevSquaresBottom: LastSquares,
+          status: "",
+        });
+        break;
+      default:
+        break;
+    }
+  }
+
+  renderTopLabels() {
+    var labelList = [];
+    labelList.push(<div className="label grid side" />);
+    for (let i = 0; i < this.state.topLabels.length; i++) {
+      labelList.push(
+        <span className="label grid top">{this.state.topLabels[i]}</span>,
+      );
+    }
+
+    return <div className="topLabels">{labelList}</div>;
+  }
+
+  renderSideLabels() {
+    var labelList = [];
+    for (let i = 0; i < this.state.sideLabels.length; i++) {
+      labelList.push(
+        <span className="label grid side">{this.state.sideLabels[i]}</span>,
+      );
+    }
+
+    return <div className="sideLabels">{labelList}</div>;
+  }
+
+  //labels should be pulled from state/props and read from database/file
+  render() {
+    return (
+      <div className="gameBox">
+        <div className="gameList">
+          <div>
+            {this.renderTopLabels()}
+            <div className="rows">
+              {this.renderSideLabels()}
+              <div>
+                <BoardSegment
+                  region={REGION.CENTER}
+                  squares={this.state.squares}
+                  onClick={this.handleClick}
+                />
+                <BoardSegment
+                  region={REGION.BOTTOM}
+                  squares={this.state.squaresBottom}
+                  onClick={this.handleClick}
+                />
+              </div>
+              <BoardSegment
+                region={REGION.LEFT}
+                squares={this.state.squaresLeft}
+                onClick={this.handleClick}
+              />
+            </div>
+          </div>
+          <HintsBorder>
+            <div className="hints">
+              <span>Hints:</span>
+              <HintList list={this.state.hints} />
+            </div>
+
+            <div className={this.checkAnswers() ? "CorrectText" : ""}>
+              <span>{this.checkAnswers() ? "Solution Correct!" : ""}</span>
+            </div>
+
+            <div className="errorText">{this.state.status}</div>
+          </HintsBorder>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default Board;
