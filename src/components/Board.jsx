@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useMemo } from "react";
 import styled from "@emotion/styled";
 import BoardSegment from "./BoardSegment";
 import HintList from "./HintList";
 import { SQUARE_STATUS, REGION } from "./constants";
+import { useState } from "react";
 
 const HintsBorder = styled("div")`
   margin: 0px 0px 0px 50px;
@@ -12,139 +13,92 @@ const HintsBorder = styled("div")`
   background: ${(props) => props.theme.background.paper};
 `;
 
-class Board extends React.Component {
-  constructor(props) {
-    super(props);
-    let hints = [
-      "Mrs. Mueller's student isn't Shelley.",
-      "Mr. French's student has the 10:00am class.",
-      "The trainee with the 11:00am class is either Willard or Mr. French's student.",
-      "Of the student with the 12 noon class and Tricia, one is Mr. Duke's student and the other is Mr. Keller's trainee.",
-      "Of the trainee with the 9:00am class and the student with the 12 noon class, one is Mr. Keller's trainee and the other is Casey.",
-      "Mrs. Mueller's trainee has the 1:00pm class.",
-    ]; //hints should be read from database/file
+const Board = (props) => {
+  const [squares, setSquares] = useState(Array(25).fill(SQUARE_STATUS.NONE));
+  const [squaresLeft, setSquaresLeft] = useState(
+    Array(25).fill(SQUARE_STATUS.NONE),
+  );
+  const [squaresBottom, setSquaresBottom] = useState(
+    Array(25).fill(SQUARE_STATUS.NONE),
+  );
+  const [lastClickedSquare, setLastClickedSquare] = useState(0);
+  const [lastClickedRegion, setLastClickedRegion] = useState(REGION.CENTER);
+  const [prevSquares, setPrevSquares] = useState(
+    Array(25).fill(SQUARE_STATUS.NONE),
+  );
+  const [prevSquaresLeft, setPrevSquaresLeft] = useState(
+    Array(25).fill(SQUARE_STATUS.NONE),
+  );
+  const [prevSquaresBottom, setPrevSquaresBottom] = useState(
+    Array(25).fill(SQUARE_STATUS.NONE),
+  );
+  const [status, setStatus] = useState("");
 
-    let answers = [
-      [2, 3, 17],
-      [6, 7, 11],
-      [14, 14, 24],
-      [15, 15, 0],
-      [23, 21, 8],
-    ]; //answers should be read from database/file
-
-    let topLabels = [
-      "Mr Duke",
-      "Mr French",
-      "Mr Keller",
-      "Mrs Mueller",
-      "Mr Underwood",
-      "Casey",
-      "Nettie",
-      "Shelley",
-      "Tricia",
-      "Willard",
-    ];
-
-    let sideLabels = [
-      "9:00am",
-      "10:00am",
-      "11:00am",
-      "12 noon",
-      "1:00pm",
-      "Casey",
-      "Nettie",
-      "Shelley",
-      "Tricia",
-      "Willard",
-    ];
-
-    this.state = {
-      squares: Array(25).fill(SQUARE_STATUS.NONE),
-      squaresLeft: Array(25).fill(SQUARE_STATUS.NONE),
-      squaresBottom: Array(25).fill(SQUARE_STATUS.NONE),
-      lastClickedSquare: 0,
-      lastClickedRegion: REGION.CENTER,
-      prevSquares: Array(25).fill(SQUARE_STATUS.NONE),
-      prevSquaresLeft: Array(25).fill(SQUARE_STATUS.NONE),
-      prevSquaresBottom: Array(25).fill(SQUARE_STATUS.NONE),
-      topLabels: topLabels,
-      sideLabels: sideLabels,
-      status: "",
-      hints: hints,
-      answers: answers,
-      solved: false,
-    };
-
-    this.handleClick = this.handleClick.bind(this);
-  }
-
-  checkAnswers() {
+  const solved = useMemo(() => {
     let solved = true;
 
-    for (let i = 0; i < this.state.answers.length; i++) {
-      let answer = this.state.answers[i];
+    for (let i = 0; i < props.game.answers.length; i++) {
+      let answer = props.game.answers[i];
       if (
-        this.state.squares[answer[0]] !== SQUARE_STATUS.YES ||
-        (this.state.squaresLeft[answer[1]] !== SQUARE_STATUS.YES &&
-          this.state.squaresBottom[answer[2]] !== SQUARE_STATUS.YES) ||
-        (this.state.squaresLeft[answer[1]] === SQUARE_STATUS.YES &&
-          this.state.squaresBottom[answer[2]] === SQUARE_STATUS.NO) ||
-        (this.state.squaresLeft[answer[1]] === SQUARE_STATUS.NO &&
-          this.state.squaresBottom[answer[2]] === SQUARE_STATUS.YES)
+        squares[answer[0]] !== SQUARE_STATUS.YES ||
+        (squaresLeft[answer[1]] !== SQUARE_STATUS.YES &&
+          squaresBottom[answer[2]] !== SQUARE_STATUS.YES) ||
+        (squaresLeft[answer[1]] === SQUARE_STATUS.YES &&
+          squaresBottom[answer[2]] === SQUARE_STATUS.NO) ||
+        (squaresLeft[answer[1]] === SQUARE_STATUS.NO &&
+          squaresBottom[answer[2]] === SQUARE_STATUS.YES)
       ) {
         solved = false;
         break;
       }
     }
     return solved;
-  }
+  }, [squares, squaresLeft, squaresBottom, props.game.answers]);
 
-  handleClick(i, region) {
-    const squares =
-      region === REGION.CENTER
-        ? this.state.squares.slice()
-        : region === REGION.LEFT
-          ? this.state.squaresLeft.slice()
-          : this.state.squaresBottom.slice();
+  const handleClick = (i, region) => {
+    let squares,
+      prevSquares = [];
 
-    const prevSquares =
-      region === REGION.CENTER
-        ? this.state.prevSquares.slice()
-        : region === REGION.LEFT
-          ? this.state.prevSquaresLeft.slice()
-          : this.state.prevSquaresBottom.slice();
+    switch (region) {
+      case REGION.CENTER:
+        squares = [...squares];
+        prevSquares = [...prevSquares];
+        break;
+      case REGION.LEFT:
+        squares = [...squaresLeft];
+        prevSquares = [...prevSquaresLeft];
+        break;
+      case REGION.BOTTOM:
+        squares = [...squaresBottom];
+        prevSquares = [...prevSquaresBottom];
+        break;
+      default:
+        break;
+    }
 
     if (
-      i === this.state.lastClickedSquare &&
-      region === this.state.lastClickedRegion &&
+      i === lastClickedSquare &&
+      region === lastClickedRegion &&
       squares[i] === SQUARE_STATUS.YES
     ) {
       prevSquares[i] = (squares[i] + 1) % 3;
       switch (region) {
         case REGION.CENTER:
-          this.setState({
-            squares: prevSquares,
-            status: "",
-          });
+          setSquares(prevSquares);
           break;
         case REGION.LEFT:
-          this.setState({
-            squaresLeft: prevSquares,
-            status: "",
-          });
+          setSquaresLeft(prevSquares);
           break;
         case REGION.BOTTOM:
-          this.setState({
-            squaresBottom: prevSquares,
-            status: "",
-          });
+          setSquaresBottom(prevSquares);
           break;
         default:
           break;
       }
+      setStatus("");
       return;
     }
-    const LastSquares = squares.slice();
+    const LastSquares = [...squares];
 
     squares[i] = (squares[i] + 1) % 3;
 
@@ -175,110 +129,95 @@ class Board extends React.Component {
       if (otherGreen) {
         let status =
           "only one square can be selected in each row/column. Unselect the previously selected square before setting a new one.";
-        this.setState({ status: status });
+        setStatus(status);
         return;
       }
     }
     switch (region) {
       case REGION.CENTER:
-        this.setState({
-          squares: squares,
-          lastClickedSquare: i,
-          lastClickedRegion: region,
-          prevSquares: LastSquares,
-          status: "",
-        });
+        setSquares(squares);
+        setPrevSquares(LastSquares);
         break;
       case REGION.LEFT:
-        this.setState({
-          squaresLeft: squares,
-          lastClickedSquare: i,
-          lastClickedRegion: region,
-          prevSquaresLeft: LastSquares,
-          status: "",
-        });
+        setSquaresLeft(squares);
+        setPrevSquaresLeft(LastSquares);
         break;
       case REGION.BOTTOM:
-        this.setState({
-          squaresBottom: squares,
-          lastClickedSquare: i,
-          lastClickedRegion: region,
-          prevSquaresBottom: LastSquares,
-          status: "",
-        });
+        setSquaresBottom(squares);
+        setPrevSquaresBottom(LastSquares);
         break;
       default:
         break;
     }
-  }
+    setLastClickedSquare(i);
+    setLastClickedRegion(region);
+    setStatus("");
+  };
 
-  renderTopLabels() {
+  const renderTopLabels = () => {
     var labelList = [];
     labelList.push(<div className="label grid side" />);
-    for (let i = 0; i < this.state.topLabels.length; i++) {
+    for (let i = 0; i < props.game.topLabels.length; i++) {
       labelList.push(
-        <span className="label grid top">{this.state.topLabels[i]}</span>,
+        <span className="label grid top">{props.game.topLabels[i]}</span>,
       );
     }
 
     return <div className="topLabels">{labelList}</div>;
-  }
+  };
 
-  renderSideLabels() {
+  const renderSideLabels = () => {
     var labelList = [];
-    for (let i = 0; i < this.state.sideLabels.length; i++) {
+    for (let i = 0; i < props.game.sideLabels.length; i++) {
       labelList.push(
-        <span className="label grid side">{this.state.sideLabels[i]}</span>,
+        <span className="label grid side">{props.game.sideLabels[i]}</span>,
       );
     }
 
     return <div className="sideLabels">{labelList}</div>;
-  }
+  };
 
-  //labels should be pulled from state/props and read from database/file
-  render() {
-    return (
-      <div className="gameBox">
-        <div className="gameList">
-          <div>
-            {this.renderTopLabels()}
-            <div className="rows">
-              {this.renderSideLabels()}
-              <div>
-                <BoardSegment
-                  region={REGION.CENTER}
-                  squares={this.state.squares}
-                  onClick={this.handleClick}
-                />
-                <BoardSegment
-                  region={REGION.BOTTOM}
-                  squares={this.state.squaresBottom}
-                  onClick={this.handleClick}
-                />
-              </div>
+  return (
+    <div className="gameBox">
+      <div className="gameList">
+        <div>
+          {renderTopLabels()}
+          <div className="rows">
+            {renderSideLabels()}
+            <div>
               <BoardSegment
-                region={REGION.LEFT}
-                squares={this.state.squaresLeft}
-                onClick={this.handleClick}
+                region={REGION.CENTER}
+                squares={squares}
+                onClick={handleClick}
+              />
+              <BoardSegment
+                region={REGION.BOTTOM}
+                squares={squaresBottom}
+                onClick={handleClick}
               />
             </div>
+            <BoardSegment
+              region={REGION.LEFT}
+              squares={squaresLeft}
+              onClick={handleClick}
+            />
           </div>
-          <HintsBorder>
-            <div className="hints">
-              <span>Hints:</span>
-              <HintList list={this.state.hints} />
-            </div>
-
-            <div className={this.checkAnswers() ? "CorrectText" : ""}>
-              <span>{this.checkAnswers() ? "Solution Correct!" : ""}</span>
-            </div>
-
-            <div className="errorText">{this.state.status}</div>
-          </HintsBorder>
         </div>
+        <HintsBorder>
+          <div className="hints">
+            <span>Hints:</span>
+            <HintList list={props.game.hints} />
+          </div>
+
+          <div className={solved ? "CorrectText" : ""}>
+            <span>{solved ? "Solution Correct!" : ""}</span>
+          </div>
+
+          <div className="errorText">{status}</div>
+        </HintsBorder>
       </div>
-    );
-  }
-}
+    </div>
+  );
+};
 
 export default Board;

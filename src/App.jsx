@@ -3,6 +3,7 @@ import "./App.css";
 import styled from "@emotion/styled";
 import { useTheme } from "./theme/ThemeContext";
 import Board from "./components/Board";
+import game1 from "./data/game1";
 
 const Wrapper = styled("div")`
   background: ${(props) => props.theme.background.main};
@@ -22,7 +23,7 @@ const Game = () => {
       </div>
       <div className="game">
         <div className="game-board">
-          <Board />
+          <Board game={game1} />
         </div>
       </div>
     </Wrapper>
