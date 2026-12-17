@@ -1,26 +1,19 @@
 import { createTheme } from "@mui/material";
 
-const WHITE = "#FFFFFF";
-const BLACK = "#000000";
-const LIGHT_GRAY = "#DDDDDD";
-const DARK_GRAY = "#232323";
-
 const ThemeLight = {
   background: {
-    main: LIGHT_GRAY,
-    paper: "#696973",
-    card: "#8f8fa5",
+    main: "#dddddd",
+    paper: "#ababbbff",
+    card: "#9696e5ff",
   },
-  body: BLACK,
 };
 
 const ThemeDark = {
   background: {
-    main: DARK_GRAY,
+    main: "#232323",
     paper: "#3f3f45",
-    card: "#25252b",
+    card: "#2a2a53ff",
   },
-  body: WHITE,
 };
 
 const MODE = {

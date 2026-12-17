@@ -13,6 +13,7 @@ const HintsPaper = styled(Paper, { name: "Board", slot: "hintsPaper" })(
     maxWidth: "500px",
     minWidth: "350px",
     background: props.theme.background.paper,
+    color: props.theme.palette.getContrastText(props.theme.background.paper),
   }),
 );
 

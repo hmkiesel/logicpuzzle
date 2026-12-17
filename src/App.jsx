@@ -9,7 +9,7 @@ const Wrapper = styled("div", { name: "Game", slot: "wrapper" })((props) => ({
   background: props.theme.background.main,
   width: "100vw",
   height: "100vh",
-  color: props.theme.body,
+  color: props.theme.palette.getContrastText(props.theme.background.main),
 }));
 
 const Game = () => {
