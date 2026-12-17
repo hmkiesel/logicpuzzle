@@ -4,7 +4,7 @@ import BoardSegment from "./BoardSegment";
 import HintList from "./HintList";
 import { SQUARE_STATUS, REGION } from "./constants";
 import { useState } from "react";
-import { Paper } from "@mui/material";
+import { Button, Paper, Toolbar } from "@mui/material";
 
 const HintsPaper = styled(Paper, { name: "Board", slot: "hintsPaper" })(
   (props) => ({
@@ -16,6 +16,31 @@ const HintsPaper = styled(Paper, { name: "Board", slot: "hintsPaper" })(
     color: props.theme.palette.getContrastText(props.theme.background.paper),
   }),
 );
+
+const Label = styled("span", { name: "Board", slot: "label" })((props) => ({
+  color: props.theme.palette.getContrastText(
+    props.theme.palette.background.paper,
+  ),
+  border: "none",
+  float: "left",
+  lineHeight: "34px",
+  height: "34px",
+  padding: 0,
+  textAlign: "center",
+  width: "34px",
+  ...(props.position === "top"
+    ? {
+        marginTop: "4px",
+        textAlign: "left",
+        height: "fit-content",
+      }
+    : {
+        marginRight: "4px",
+        placeSelf: "flex-end",
+        textAlign: "right",
+        width: "fit-content",
+      }),
+}));
 
 const Board = (props) => {
   const [squares, setSquares] = useState(Array(25).fill(SQUARE_STATUS.NONE));
@@ -189,11 +214,9 @@ const Board = (props) => {
 
   const renderTopLabels = () => {
     var labelList = [];
-    labelList.push(<div className="label grid side" />);
+    labelList.push(<Label />);
     for (let i = 0; i < props.game.topLabels.length; i++) {
-      labelList.push(
-        <span className="label grid top">{props.game.topLabels[i]}</span>,
-      );
+      labelList.push(<Label position="top">{props.game.topLabels[i]}</Label>);
     }
 
     return <div className="topLabels">{labelList}</div>;
@@ -202,20 +225,18 @@ const Board = (props) => {
   const renderSideLabels = () => {
     var labelList = [];
     for (let i = 0; i < props.game.sideLabels.length; i++) {
-      labelList.push(
-        <span className="label grid side">{props.game.sideLabels[i]}</span>,
-      );
+      labelList.push(<Label position="side">{props.game.sideLabels[i]}</Label>);
     }
 
     return <div className="sideLabels">{labelList}</div>;
   };
 
   return (
-    <div className="gameBox">
-      <div>
-        <button onClick={clearBoard}>clear</button>
-        <button onClick={undoBoard}>undo</button>
-      </div>
+    <>
+      <Toolbar sx={{ justifyContent: "end" }}>
+        <Button onClick={clearBoard}>clear</Button>
+        <Button onClick={undoBoard}>undo</Button>
+      </Toolbar>
       <div className="gameList">
         <div>
           {renderTopLabels()}
@@ -253,7 +274,7 @@ const Board = (props) => {
           <div className="errorText">{status}</div>
         </HintsPaper>
       </div>
-    </div>
+    </>
   );
 };
 

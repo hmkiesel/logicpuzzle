@@ -85,21 +85,6 @@ ul {
   width: 34px;
 }
 
-.label.grid.side {
-  border: none;
-  margin-right: 4px;
-  width: fit-content;
-  place-self: flex-end;
-  text-align: right;
-}
-
-.label.grid.top {
-  border: none;
-  margin-top: 4px;
-  height: fit-content;
-  text-align: left;
-}
-
 .square.grid {
   border: 1px solid #999;
 }
