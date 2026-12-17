@@ -4,14 +4,17 @@ import BoardSegment from "./BoardSegment";
 import HintList from "./HintList";
 import { SQUARE_STATUS, REGION } from "./constants";
 import { useState } from "react";
+import { Paper } from "@mui/material";
 
-const HintsBorder = styled("div")((props) => ({
-  marginLeft: "50px",
-  padding: "15px",
-  maxWidth: "500px",
-  minWidth: "350px",
-  background: props.theme.background.paper,
-}));
+const HintsPaper = styled(Paper, { name: "Board", slot: "hintsPaper" })(
+  (props) => ({
+    marginLeft: "50px",
+    padding: "15px",
+    maxWidth: "500px",
+    minWidth: "350px",
+    background: props.theme.background.paper,
+  }),
+);
 
 const Board = (props) => {
   const [squares, setSquares] = useState(Array(25).fill(SQUARE_STATUS.NONE));
@@ -236,7 +239,7 @@ const Board = (props) => {
             />
           </div>
         </div>
-        <HintsBorder>
+        <HintsPaper>
           <div className="hints">
             <span>Hints:</span>
             <HintList list={props.game.hints} />
@@ -247,7 +250,7 @@ const Board = (props) => {
           </div>
 
           <div className="errorText">{status}</div>
-        </HintsBorder>
+        </HintsPaper>
       </div>
     </div>
   );

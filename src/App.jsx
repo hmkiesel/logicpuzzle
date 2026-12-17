@@ -5,7 +5,7 @@ import { useTheme } from "./theme/ThemeContext";
 import Board from "./components/Board";
 import game1 from "./data/game1";
 
-const Wrapper = styled("div")((props) => ({
+const Wrapper = styled("div", { name: "Game", slot: "wrapper" })((props) => ({
   background: props.theme.background.main,
   width: "100vw",
   height: "100vh",

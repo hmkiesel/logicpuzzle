@@ -1,3 +1,5 @@
+import { createTheme } from "@mui/material";
+
 const WHITE = "#FFFFFF";
 const BLACK = "#000000";
 const LIGHT_GRAY = "#DDDDDD";
@@ -26,6 +28,7 @@ const MODE = {
   DARK: 1,
 };
 
-const theme = (mode) => (mode === MODE.DARK ? ThemeDark : ThemeLight);
+const theme = (mode) =>
+  createTheme(mode === MODE.DARK ? ThemeDark : ThemeLight);
 
 export { theme, MODE };
