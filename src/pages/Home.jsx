@@ -1,0 +1,112 @@
+import React, { useEffect, useState } from "react";
+import { Link as RouterLink } from "react-router";
+import {
+  Container,
+  Typography,
+  List,
+  ListItem,
+  ListItemText,
+  Paper,
+  styled,
+  Box,
+  ListItemButton,
+} from "@mui/material";
+
+const GameListItem = styled(ListItem)(({ difficulty, theme }) => {
+  let difficultyColor;
+  switch (difficulty) {
+    case "easy":
+      difficultyColor = theme.palette.success.main;
+      break;
+    case "medium":
+      difficultyColor = theme.palette.warning.main;
+      break;
+    case "hard":
+      difficultyColor = theme.palette.error.main;
+      break;
+    default:
+      difficultyColor = theme.palette.grey[300];
+  }
+
+  return {
+    borderRadius: theme.shape.borderRadius,
+    marginBottom: theme.spacing(2),
+    backgroundColor: difficultyColor,
+    color: theme.palette.getContrastText(difficultyColor),
+    "&:hover": {
+      backgroundColor: theme.darken(difficultyColor, 0.1),
+    },
+  };
+});
+const Home = () => {
+  const [games, setGames] = useState([]);
+
+  useEffect(() => {
+    // Import all game files using Vite's import.meta.glob
+    const gameModules = import.meta.glob("../data/*.js", { eager: true });
+
+    const loadedGames = Object.entries(gameModules).map(([path, module]) => {
+      const id = path.split("/").pop().replace(".js", "");
+      return {
+        id,
+        name: module.default.name || id,
+        difficulty: module.default.difficulty,
+      };
+    });
+
+    setGames(loadedGames);
+  }, []);
+
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        flex: 1,
+        p: 2,
+      }}
+    >
+      <Typography
+        sx={(theme) => ({ color: theme.palette.primary.text })}
+        variant="h4"
+        component="h1"
+        gutterBottom
+      >
+        Select a Game
+      </Typography>
+      <Paper
+        elevation={3}
+        sx={{
+          width: "100%",
+          maxWidth: 400,
+          padding: 2,
+          flex: 1,
+          backgroundColor: (theme) => theme.background.paper,
+        }}
+      >
+        <List>
+          {games.map((game) => (
+            <GameListItem
+              component={RouterLink}
+              to={`/game/${game.id}`}
+              key={game.id}
+              disablePadding
+              difficulty={game.difficulty}
+            >
+              <ListItemButton>
+                <ListItemText
+                  primary={game.name}
+                  secondary={`difficulty: ${game.difficulty}`}
+                />
+              </ListItemButton>
+            </GameListItem>
+          ))}
+        </List>
+      </Paper>
+    </Box>
+  );
+};
+
+export default Home;

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { useLoaderData } from "react-router";
 import CloseIcon from "@mui/icons-material/Close";
 import { styled } from "@mui/material/styles";
 import Alert from "@mui/material/Alert";
@@ -10,9 +11,9 @@ import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
-import BoardSegment from "./BoardSegment";
-import { SQUARE_STATUS, REGION } from "./constants";
-import HintList from "./HintList";
+import BoardSegment from "../components/BoardSegment";
+import { SQUARE_STATUS, REGION } from "../components/constants";
+import HintList from "../components/HintList";
 
 const SnackbarAlert = styled(Alert, { name: "Board", slot: "alert" })(
   ({ theme }) => ({
@@ -32,8 +33,14 @@ const GameGrid = styled("div", { name: "Board", slot: "gameGrid" })(
   }),
 );
 
+const MenuButton = styled(Button, { name: "Board", slot: "menuButton" })(
+  ({ theme }) => ({
+    color: theme.palette.primary.text,
+  }),
+);
+
 // Mobile-only toggle button (hidden on 'md' screens and up)
-const MobileMenuButton = styled(Button, {
+const MobileMenuButton = styled(MenuButton, {
   name: "Board",
   slot: "mobileMenuButton",
 })(({ theme }) => ({
@@ -82,6 +89,7 @@ const HintsPaper = styled(Paper, { name: "Board", slot: "hintsPaper" })(
     padding: "15px",
     maxWidth: "500px",
     minWidth: "200px",
+    height: "100%",
     flex: "auto",
     background: props.theme.background.paper,
     color: props.theme.palette.getContrastText(props.theme.background.paper),
@@ -123,24 +131,26 @@ const Label = styled("span", { name: "Board", slot: "label" })(
   }),
 );
 
-const Board = (props) => {
+const Board = () => {
+  const game = useLoaderData();
+
   const [squares, setSquares] = useState(Array(25).fill(SQUARE_STATUS.NONE));
   const [squaresLeft, setSquaresLeft] = useState(
-    Array(props.game.size).fill(SQUARE_STATUS.NONE),
+    Array(game.size).fill(SQUARE_STATUS.NONE),
   );
   const [squaresBottom, setSquaresBottom] = useState(
-    Array(props.game.size).fill(SQUARE_STATUS.NONE),
+    Array(game.size).fill(SQUARE_STATUS.NONE),
   );
   const [lastClickedSquare, setLastClickedSquare] = useState(0);
   const [lastClickedRegion, setLastClickedRegion] = useState(REGION.CENTER);
   const [prevSquares, setPrevSquares] = useState(
-    Array(props.game.size).fill(SQUARE_STATUS.NONE),
+    Array(game.size).fill(SQUARE_STATUS.NONE),
   );
   const [prevSquaresLeft, setPrevSquaresLeft] = useState(
-    Array(props.game.size).fill(SQUARE_STATUS.NONE),
+    Array(game.size).fill(SQUARE_STATUS.NONE),
   );
   const [prevSquaresBottom, setPrevSquaresBottom] = useState(
-    Array(props.game.size).fill(SQUARE_STATUS.NONE),
+    Array(game.size).fill(SQUARE_STATUS.NONE),
   );
   const [status, setStatus] = useState("");
   const [hintsOpen, setHintsOpen] = useState(false);
@@ -149,8 +159,8 @@ const Board = (props) => {
   const solved = useMemo(() => {
     let solved = true;
 
-    for (let i = 0; i < props.game.answers.length; i++) {
-      let answer = props.game.answers[i];
+    for (let i = 0; i < game.answers.length; i++) {
+      let answer = game.answers[i];
       if (
         squares[answer[0]] !== SQUARE_STATUS.YES ||
         (squaresLeft[answer[1]] !== SQUARE_STATUS.YES &&
@@ -165,7 +175,7 @@ const Board = (props) => {
       }
     }
     return solved;
-  }, [squares, squaresLeft, squaresBottom, props.game.answers]);
+  }, [squares, squaresLeft, squaresBottom, game.answers]);
 
   const handleClick = (i, region) => {
     let regionSquares,
@@ -271,9 +281,9 @@ const Board = (props) => {
     setPrevSquares([...squares]);
     setPrevSquaresLeft([...squaresLeft]);
     setPrevSquaresBottom([...squaresBottom]);
-    setSquares(Array(props.game.size).fill(SQUARE_STATUS.NONE));
-    setSquaresBottom(Array(props.game.size).fill(SQUARE_STATUS.NONE));
-    setSquaresLeft(Array(props.game.size).fill(SQUARE_STATUS.NONE));
+    setSquares(Array(game.size).fill(SQUARE_STATUS.NONE));
+    setSquaresBottom(Array(game.size).fill(SQUARE_STATUS.NONE));
+    setSquaresLeft(Array(game.size).fill(SQUARE_STATUS.NONE));
     setLastClickedRegion(null);
   };
 
@@ -298,8 +308,8 @@ const Board = (props) => {
   const renderTopLabels = () => {
     var labelList = [];
     labelList.push(<Label />);
-    for (let i = 0; i < props.game.topLabels.length; i++) {
-      labelList.push(<Label position="top">{props.game.topLabels[i]}</Label>);
+    for (let i = 0; i < game.topLabels.length; i++) {
+      labelList.push(<Label position="top">{game.topLabels[i]}</Label>);
     }
 
     return <div className="topLabels">{labelList}</div>;
@@ -307,8 +317,8 @@ const Board = (props) => {
 
   const renderSideLabels = () => {
     var labelList = [];
-    for (let i = 0; i < props.game.sideLabels.length; i++) {
-      labelList.push(<Label position="side">{props.game.sideLabels[i]}</Label>);
+    for (let i = 0; i < game.sideLabels.length; i++) {
+      labelList.push(<Label position="side">{game.sideLabels[i]}</Label>);
     }
 
     return <div style={{ display: "grid" }}>{labelList}</div>;
@@ -318,17 +328,17 @@ const Board = (props) => {
     () => (
       <HintsPaper>
         <Typography>Hints:</Typography>
-        <HintList list={props.game.hints} />
+        <HintList list={game.hints} />
       </HintsPaper>
     ),
-    [props.game.hints],
+    [game.hints],
   );
 
   return (
     <>
       <Toolbar sx={{ justifyContent: "end" }}>
-        <Button onClick={clearBoard}>clear</Button>
-        <Button onClick={undoBoard}>undo</Button>
+        <MenuButton onClick={clearBoard}>clear</MenuButton>
+        <MenuButton onClick={undoBoard}>undo</MenuButton>
         <MobileMenuButton onClick={toggleHints} aria-label="open hints">
           Hints
         </MobileMenuButton>

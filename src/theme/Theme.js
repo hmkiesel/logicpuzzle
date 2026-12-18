@@ -3,12 +3,26 @@ import { createTheme } from "@mui/material";
 const ThemeLight = {
   background: {
     main: "#f1f1f1ff",
-    paper: "#ababbbff",
+    paper: "#cccce7ff",
     card: "#9696e5ff",
   },
   palette: {
     background: {
       paper: "#e5e5f7ff",
+    },
+    success: {
+      main: "#6cee70ff",
+    },
+    warning: {
+      main: "#f7b53aff",
+    },
+    error: {
+      main: "#f9786fff",
+    },
+    primary: {
+      main: "#6e7cf8ff",
+      text: "#3a2a7fff",
+      contrastText: "#000000ff",
     },
   },
   components: {
@@ -30,7 +44,21 @@ const ThemeDark = {
   },
   palette: {
     background: {
-      paper: "#3a3a43ff",
+      paper: "#313139ff",
+    },
+    success: {
+      main: "#09650dff",
+    },
+    warning: {
+      main: "#855000ff",
+    },
+    error: {
+      main: "#9c2820ff",
+    },
+    primary: {
+      main: "#3a2a7fff",
+      text: "#6e7cf8ff",
+      contrastText: "#ffffff",
     },
   },
   components: {
