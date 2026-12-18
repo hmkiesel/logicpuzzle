@@ -16,12 +16,13 @@ const router = createBrowserRouter([
         path: "game/:gameId",
         element: <Board />,
         loader: async ({ params }) => {
-          try {
-            const module = await import(`./data/${params.gameId}.js`);
-            return module.default;
-          } catch {
-            throw new Response("Not Found", { status: 404 });
+          const res = await fetch(
+            `/api/puzzles/${encodeURIComponent(params.gameId)}`,
+          );
+          if (!res.ok) {
+            throw new Response("Not Found", { status: res.status });
           }
+          return res.json();
         },
       },
     ],
