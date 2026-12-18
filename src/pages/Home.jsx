@@ -9,6 +9,8 @@ import {
   styled,
   Box,
   ListItemButton,
+  CircularProgress,
+  Alert,
 } from "@mui/material";
 
 const GameListItem = styled(ListItem)(({ difficulty, theme }) => {
@@ -39,21 +41,30 @@ const GameListItem = styled(ListItem)(({ difficulty, theme }) => {
 });
 const Home = () => {
   const [games, setGames] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    // Import all game files using Vite's import.meta.glob
-    const gameModules = import.meta.glob("../data/*.js", { eager: true });
+    let cancelled = false;
 
-    const loadedGames = Object.entries(gameModules).map(([path, module]) => {
-      const id = path.split("/").pop().replace(".js", "");
-      return {
-        id,
-        name: module.default.name || id,
-        difficulty: module.default.difficulty,
-      };
-    });
+    fetch("/api/puzzles")
+      .then((res) => {
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        if (!cancelled) setGames(data);
+      })
+      .catch(() => {
+        if (!cancelled) setError("Could not load puzzles. Please try again.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-    setGames(loadedGames);
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
@@ -85,6 +96,12 @@ const Home = () => {
           backgroundColor: (theme) => theme.background.paper,
         }}
       >
+        {loading && (
+          <Box sx={{ display: "flex", justifyContent: "center", p: 2 }}>
+            <CircularProgress />
+          </Box>
+        )}
+        {error && <Alert severity="error">{error}</Alert>}
         <List>
           {games.map((game) => (
             <GameListItem
