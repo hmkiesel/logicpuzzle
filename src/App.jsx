@@ -16,15 +16,17 @@ const Wrapper = styled("div", { name: "Game", slot: "wrapper" })((props) => ({
 const Page = styled(Box)((props) => ({
   display: "flex",
   flexDirection: "row",
-  justifyContent: "center",
-  height: `calc(100% - ${props.theme.spacing(5)})`,
+  minHeight: `calc(100% - ${props.theme.spacing(5)})`,
+  width: "100%",
+  overflow: "scroll",
 }));
 
 const GameBoard = styled(Paper, { name: "Game", slot: "gameBoard" })(
   (props) => ({
     margin: props.theme.spacing(2),
     background: props.theme.palette.background.paper,
-    height: `calc(100% - ${props.theme.spacing(2).match(/\d+/) * 2}px)`,
+    minHeight: `calc(100% - ${props.theme.spacing(2).match(/\d+/) * 2}px)`,
+    width: `calc(100% - ${props.theme.spacing(2).match(/\d+/) * 2}px)`,
   }),
 );
 

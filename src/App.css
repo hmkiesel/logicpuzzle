@@ -20,12 +20,10 @@ ul {
 }
 
 .gameList {
-  margin: 50px;
+  margin: 30px;
   display: flex;
-}
-
-.hints {
-  padding: 10px;
+  overflow: auto;
+  justify-self: center;
 }
 
 .border {

@@ -1,17 +1,77 @@
-import React, { useMemo } from "react";
+import React, { useState, useMemo } from "react";
+import CloseIcon from "@mui/icons-material/Close";
 import { styled } from "@mui/material/styles";
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import Box from "@mui/material/Box";
+import Drawer from "@mui/material/Drawer";
+import Fade from "@mui/material/Fade";
+import IconButton from "@mui/material/IconButton";
+import Paper from "@mui/material/Paper";
+import Toolbar from "@mui/material/Toolbar";
+import Typography from "@mui/material/Typography";
 import BoardSegment from "./BoardSegment";
-import HintList from "./HintList";
 import { SQUARE_STATUS, REGION } from "./constants";
-import { useState } from "react";
-import { Button, Paper, Toolbar } from "@mui/material";
+import HintList from "./HintList";
+
+const SnackbarAlert = styled(Alert, { name: "Board", slot: "alert" })(
+  ({ theme }) => ({
+    position: "absolute",
+    zIndex: theme.zIndex.snackbar,
+  }),
+);
+
+// Mobile-only toggle button (hidden on 'md' screens and up)
+const MobileMenuButton = styled(Button, {
+  name: "Board",
+  slot: "mobileMenuButton",
+})(({ theme }) => ({
+  [theme.breakpoints.up("md")]: {
+    display: "none",
+  },
+}));
+
+// Desktop-only persistent container (hidden below 'md')
+const DesktopSidebar = styled("div", { name: "Board", slot: "desktopOnly" })(
+  ({ theme }) => ({
+    flexShrink: 0,
+    marginLeft: "50px",
+    flex: "auto",
+    [theme.breakpoints.down("md")]: {
+      display: "none",
+    },
+  }),
+);
+
+// Styled mobile slide-out Drawer
+const MobileDrawer = styled(Drawer, { name: "Board", slot: "mobileDrawer" })(
+  ({ theme }) => ({
+    [theme.breakpoints.up("md")]: {
+      display: "none",
+    },
+    "& .MuiDrawer-paper": {
+      width: "fit-content",
+      padding: theme.spacing(3),
+      boxSizing: "border-box",
+    },
+  }),
+);
+
+const DrawerHeader = styled(Box, { name: "Board", slot: "drawerHeader" })(
+  ({ theme }) => ({
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    marginBottom: theme.spacing(2),
+  }),
+);
 
 const HintsPaper = styled(Paper, { name: "Board", slot: "hintsPaper" })(
   (props) => ({
-    marginLeft: "50px",
     padding: "15px",
     maxWidth: "500px",
-    minWidth: "350px",
+    minWidth: "200px",
+    flex: "auto",
     background: props.theme.background.paper,
     color: props.theme.palette.getContrastText(props.theme.background.paper),
   }),
@@ -62,6 +122,8 @@ const Board = (props) => {
     Array(props.game.size).fill(SQUARE_STATUS.NONE),
   );
   const [status, setStatus] = useState("");
+  const [hintsOpen, setHintsOpen] = useState(false);
+  const toggleHints = () => setHintsOpen((prev) => !prev);
 
   const solved = useMemo(() => {
     let solved = true;
@@ -231,12 +293,39 @@ const Board = (props) => {
     return <div className="sideLabels">{labelList}</div>;
   };
 
+  const hints = useMemo(
+    () => (
+      <HintsPaper>
+        <Typography>Hints:</Typography>
+        <HintList list={props.game.hints} />
+      </HintsPaper>
+    ),
+    [props.game.hints],
+  );
+
   return (
     <>
       <Toolbar sx={{ justifyContent: "end" }}>
         <Button onClick={clearBoard}>clear</Button>
         <Button onClick={undoBoard}>undo</Button>
+        <MobileMenuButton onClick={toggleHints} aria-label="open hints">
+          Hints
+        </MobileMenuButton>
       </Toolbar>
+      <Fade in={solved}>
+        <SnackbarAlert className={"CorrectText"}>
+          <Typography>"Solution Correct!</Typography>
+        </SnackbarAlert>
+      </Fade>
+      <Fade in={status?.length} unmountOnExit>
+        <SnackbarAlert
+          severity="error"
+          className="errorText"
+          onClose={() => setStatus("")}
+        >
+          <Typography>{status}</Typography>
+        </SnackbarAlert>
+      </Fade>
       <div className="gameList">
         <div>
           {renderTopLabels()}
@@ -261,18 +350,38 @@ const Board = (props) => {
             />
           </div>
         </div>
-        <HintsPaper>
-          <div className="hints">
-            <span>Hints:</span>
-            <HintList list={props.game.hints} />
-          </div>
+        <DesktopSidebar>{hints}</DesktopSidebar>
+        <MobileDrawer
+          anchor="right"
+          open={hintsOpen}
+          onClose={toggleHints}
+          ModalProps={{ keepMounted: true }} // Improves mobile open performance
+        >
+          <DrawerHeader>
+            <IconButton
+              onClick={toggleHints}
+              aria-label="close menu"
+              size="small"
+            >
+              <CloseIcon />
+            </IconButton>
+          </DrawerHeader>
 
-          <div className={solved ? "CorrectText" : ""}>
-            <span>{solved ? "Solution Correct!" : ""}</span>
-          </div>
+          {hints}
 
-          <div className="errorText">{status}</div>
-        </HintsPaper>
+          <Button
+            variant="outlined"
+            onClick={toggleHints}
+            sx={{
+              mt: "auto",
+              width: "fit-content",
+              alignSelf: "flex-end",
+              marginTop: "10px",
+            }}
+          >
+            Close
+          </Button>
+        </MobileDrawer>
       </div>
     </>
   );
