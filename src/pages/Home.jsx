@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router";
 import {
-  Container,
   Typography,
   List,
   ListItem,
@@ -99,6 +98,11 @@ const Home = () => {
                 <ListItemText
                   primary={game.name}
                   secondary={`difficulty: ${game.difficulty}`}
+                  slotProps={{
+                    secondary: {
+                      sx: { color: (theme) => theme.palette.text.secondary },
+                    },
+                  }}
                 />
               </ListItemButton>
             </GameListItem>

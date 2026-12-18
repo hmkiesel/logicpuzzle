@@ -30,6 +30,7 @@ const GameGrid = styled("div", { name: "Board", slot: "gameGrid" })(
     },
     display: "flex",
     justifySelf: "center",
+    alignSelf: "center",
   }),
 );
 

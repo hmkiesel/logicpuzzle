@@ -24,6 +24,15 @@ const ThemeLight = {
       text: "#3a2a7fff",
       contrastText: "#000000ff",
     },
+    secondary: {
+      main: "#b36ef8ff",
+      text: "#3b2d4aff",
+      contrastText: "#000000ff",
+    },
+    text: {
+      primary: "#000000ff",
+      secondary: "#4f4f4fff",
+    },
   },
   components: {
     MuiAppBar: {
@@ -59,6 +68,15 @@ const ThemeDark = {
       main: "#3a2a7fff",
       text: "#6e7cf8ff",
       contrastText: "#ffffff",
+    },
+    secondary: {
+      main: "#311b47ff",
+      text: "#a07fc0ff",
+      contrastText: "#ffffff",
+    },
+    text: {
+      primary: "#ffffff",
+      secondary: "#bfbfbfff",
     },
   },
   components: {
