@@ -1,6 +1,14 @@
 import React, { useMemo } from "react";
 import Square from "./Square";
 import { SQUARE_STATUS } from "./constants";
+import { styled } from "@mui/material";
+
+const SquareSegment = styled("div", { name: "BoardSegment", slot: "square" })({
+  border: "1px solid black",
+  height: "fit-content",
+  margin: "-1px -1px -1px 0px",
+  width: "max-content",
+});
 
 const BoardSegment = (props) => {
   const renderSquare = (i, region) => {
@@ -33,7 +41,7 @@ const BoardSegment = (props) => {
     return rows;
   }, [props.squares]);
 
-  return <div className="SquareSegment">{rows}</div>;
+  return <SquareSegment>{rows}</SquareSegment>;
 };
 
 export default BoardSegment;

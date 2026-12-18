@@ -10,6 +10,7 @@ const Wrapper = styled("div", { name: "Game", slot: "wrapper" })((props) => ({
   background: props.theme.background.main,
   width: "100vw",
   height: "100vh",
+  minWidth: "fit-content",
   color: props.theme.palette.getContrastText(props.theme.background.main),
 }));
 
@@ -18,15 +19,21 @@ const Page = styled(Box)((props) => ({
   flexDirection: "row",
   minHeight: `calc(100% - ${props.theme.spacing(5)})`,
   width: "100%",
+  minWidth: "fit-content",
   overflow: "scroll",
 }));
 
 const GameBoard = styled(Paper, { name: "Game", slot: "gameBoard" })(
-  (props) => ({
-    margin: props.theme.spacing(2),
-    background: props.theme.palette.background.paper,
-    minHeight: `calc(100% - ${props.theme.spacing(2).match(/\d+/) * 2}px)`,
-    width: `calc(100% - ${props.theme.spacing(2).match(/\d+/) * 2}px)`,
+  ({ theme }) => ({
+    margin: theme.spacing(2),
+    background: theme.palette.background.paper,
+    minHeight: `calc(100% - ${theme.spacing(2).match(/\d+/) * 2}px)`,
+    width: `calc(100% - ${theme.spacing(2).match(/\d+/) * 2}px)`,
+    [theme.breakpoints.down("sm")]: {
+      margin: 0,
+      minHeight: "100%",
+      width: "100%",
+    },
   }),
 );
 

@@ -19,13 +19,6 @@ ul {
   display: table;
 }
 
-.gameList {
-  margin: 30px;
-  display: flex;
-  overflow: auto;
-  justify-self: center;
-}
-
 .border {
   margin: 0px 0px 0px 50px;
   padding: 15px;
@@ -64,46 +57,6 @@ ul {
   vertical-align: top;
   writing-mode: vertical-rl;
   margin-left: auto;
-}
-
-.sideLabels {
-  display: grid;
-}
-
-.rows {
-  display: flex;
-}
-
-.grid {
-  float: left;
-  line-height: 34px;
-  height: 34px;
-  padding: 0;
-  text-align: center;
-  width: 34px;
-}
-
-.square.grid {
-  border: 1px solid #999;
-}
-
-.square.grid.white {
-  background: white;
-}
-
-.square.grid.green {
-  background: #30d320;
-}
-
-.square.grid.red {
-  background: #d10000;
-}
-
-.SquareSegment {
-  border: 1px solid black;
-  height: fit-content;
-  margin: -1px -1px -1px 0px;
-  width: max-content;
 }
 
 .square:focus {

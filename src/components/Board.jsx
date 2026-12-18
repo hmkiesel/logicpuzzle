@@ -21,6 +21,17 @@ const SnackbarAlert = styled(Alert, { name: "Board", slot: "alert" })(
   }),
 );
 
+const GameGrid = styled("div", { name: "Board", slot: "gameGrid" })(
+  ({ theme }) => ({
+    margin: "10px",
+    [theme.breakpoints.up("md")]: {
+      margin: "30px",
+    },
+    display: "flex",
+    justifySelf: "center",
+  }),
+);
+
 // Mobile-only toggle button (hidden on 'md' screens and up)
 const MobileMenuButton = styled(Button, {
   name: "Board",
@@ -77,30 +88,40 @@ const HintsPaper = styled(Paper, { name: "Board", slot: "hintsPaper" })(
   }),
 );
 
-const Label = styled("span", { name: "Board", slot: "label" })((props) => ({
-  color: props.theme.palette.getContrastText(
-    props.theme.palette.background.paper,
-  ),
-  border: "none",
-  float: "left",
-  lineHeight: "34px",
-  height: "34px",
-  padding: 0,
-  textAlign: "center",
-  width: "34px",
-  ...(props.position === "top"
-    ? {
-        marginTop: "4px",
-        textAlign: "left",
-        height: "fit-content",
-      }
-    : {
-        marginRight: "4px",
-        placeSelf: "flex-end",
-        textAlign: "right",
-        width: "fit-content",
-      }),
-}));
+const Label = styled("span", { name: "Board", slot: "label" })(
+  ({ theme, position }) => ({
+    color: theme.palette.getContrastText(theme.palette.background.paper),
+    border: "none",
+    float: "left",
+    lineHeight: "34px",
+    height: "34px",
+    width: "34px",
+    padding: 0,
+    textAlign: "center",
+    ...(position === "top"
+      ? {
+          marginTop: "4px",
+          textAlign: "left",
+          height: "fit-content",
+          [theme.breakpoints.down("sm")]: {
+            lineHeight: "24px",
+            width: "24px",
+            fontSize: "0.9rem",
+          },
+        }
+      : {
+          marginRight: "4px",
+          placeSelf: "flex-end",
+          textAlign: "right",
+          width: "fit-content",
+          [theme.breakpoints.down("sm")]: {
+            lineHeight: "24px",
+            height: "24px",
+            fontSize: "0.8rem",
+          },
+        }),
+  }),
+);
 
 const Board = (props) => {
   const [squares, setSquares] = useState(Array(25).fill(SQUARE_STATUS.NONE));
@@ -290,7 +311,7 @@ const Board = (props) => {
       labelList.push(<Label position="side">{props.game.sideLabels[i]}</Label>);
     }
 
-    return <div className="sideLabels">{labelList}</div>;
+    return <div style={{ display: "grid" }}>{labelList}</div>;
   };
 
   const hints = useMemo(
@@ -326,10 +347,10 @@ const Board = (props) => {
           <Typography>{status}</Typography>
         </SnackbarAlert>
       </Fade>
-      <div className="gameList">
+      <GameGrid>
         <div>
           {renderTopLabels()}
-          <div className="rows">
+          <div style={{ display: "flex" }}>
             {renderSideLabels()}
             <div>
               <BoardSegment
@@ -382,7 +403,7 @@ const Board = (props) => {
             Close
           </Button>
         </MobileDrawer>
-      </div>
+      </GameGrid>
     </>
   );
 };
