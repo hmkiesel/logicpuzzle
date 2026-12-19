@@ -10,7 +10,7 @@ export const puzzles = pgTable("puzzles", {
   categories: jsonb().$type<string[][]>().notNull().default([]),
   categoryNames: jsonb().$type<string[]>().notNull().default([]),
   description: text().notNull(),
-  answers: jsonb().$type<number[][]>().notNull().default([]),
+  answers: jsonb().$type<string[][]>().notNull().default([]),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
