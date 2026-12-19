@@ -12,12 +12,12 @@ export default async (req: Request, context: Context) => {
   const [puzzle] = await db
     .select({
       id: puzzles.id,
-      name: puzzles.name,
+      description: puzzles.description,
       difficulty: puzzles.difficulty,
       size: puzzles.size,
       hints: puzzles.hints,
-      topLabels: puzzles.topLabels,
-      sideLabels: puzzles.sideLabels,
+      categories: puzzles.categories,
+      categoryNames: puzzles.categoryNames,
       answers: puzzles.answers,
     })
     .from(puzzles)

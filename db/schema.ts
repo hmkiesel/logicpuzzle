@@ -1,14 +1,15 @@
-import { pgTable, text, integer, jsonb, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, jsonb, timestamp } from "drizzle-orm/pg-core";
 
 export const puzzles = pgTable("puzzles", {
   // URL-friendly identifier, e.g. "game1" (used in /game/:id)
   id: text().primaryKey(),
-  name: text().notNull(),
+  name: text(),
   difficulty: text().notNull(),
-  size: integer().notNull(),
+  size: text().notNull(),
   hints: jsonb().$type<string[]>().notNull().default([]),
-  topLabels: jsonb("top_labels").$type<string[]>().notNull().default([]),
-  sideLabels: jsonb("side_labels").$type<string[]>().notNull().default([]),
+  categories: jsonb().$type<string[][]>().notNull().default([]),
+  categoryNames: jsonb().$type<string[]>().notNull().default([]),
+  description: text().notNull(),
   answers: jsonb().$type<number[][]>().notNull().default([]),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

@@ -11,13 +11,16 @@ const ThemeLight = {
       paper: "#e5e5f7ff",
     },
     success: {
-      main: "#6cee70ff",
+      main: "#93ef9bff",
+      background: "#11793dff",
     },
     warning: {
       main: "#f7b53aff",
+      background: "#ae6520ff",
     },
     error: {
       main: "#f9786fff",
+      background: "#c13838ff",
     },
     primary: {
       main: "#6e7cf8ff",
@@ -56,13 +59,16 @@ const ThemeDark = {
       paper: "#313139ff",
     },
     success: {
-      main: "#09650dff",
+      main: "#0d552aff",
+      background: "#6bd477ff",
     },
     warning: {
       main: "#855000ff",
+      background: "#f7b53aff",
     },
     error: {
       main: "#9c2820ff",
+      background: "#f9786fff",
     },
     primary: {
       main: "#3a2a7fff",

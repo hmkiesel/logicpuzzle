@@ -12,7 +12,7 @@ export default async (req: Request) => {
   const rows = await db
     .select({
       id: puzzles.id,
-      name: puzzles.name,
+      description: puzzles.description,
       difficulty: puzzles.difficulty,
       size: puzzles.size,
     })

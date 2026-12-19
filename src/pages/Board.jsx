@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useLoaderData } from "react-router";
+import equal from "fast-deep-equal";
 import CloseIcon from "@mui/icons-material/Close";
 import { styled } from "@mui/material/styles";
 import Alert from "@mui/material/Alert";
@@ -16,9 +17,18 @@ import { SQUARE_STATUS, REGION } from "../components/constants";
 import HintList from "../components/HintList";
 
 const SnackbarAlert = styled(Alert, { name: "Board", slot: "alert" })(
-  ({ theme }) => ({
+  ({ theme, severity }) => ({
     position: "absolute",
     zIndex: theme.zIndex.snackbar,
+    backgroundColor:
+      severity === "success"
+        ? theme.palette.success.background
+        : theme.palette.error.background,
+    color:
+      severity === "success"
+        ? theme.palette.success.main
+        : theme.palette.error.main,
+    margin: theme.spacing(2),
   }),
 );
 
@@ -107,6 +117,7 @@ const Label = styled("span", { name: "Board", slot: "label" })(
     width: "34px",
     padding: 0,
     textAlign: "center",
+    textWrap: "nowrap",
     ...(position === "top"
       ? {
           marginTop: "4px",
@@ -115,7 +126,7 @@ const Label = styled("span", { name: "Board", slot: "label" })(
           [theme.breakpoints.down("sm")]: {
             lineHeight: "24px",
             width: "24px",
-            fontSize: "0.9rem",
+            fontSize: "0.8rem",
           },
         }
       : {
@@ -135,24 +146,26 @@ const Label = styled("span", { name: "Board", slot: "label" })(
 const Board = () => {
   const game = useLoaderData();
 
-  const [squares, setSquares] = useState(Array(25).fill(SQUARE_STATUS.NONE));
-  const [squaresLeft, setSquaresLeft] = useState(
-    Array(game.size).fill(SQUARE_STATUS.NONE),
-  );
-  const [squaresBottom, setSquaresBottom] = useState(
-    Array(game.size).fill(SQUARE_STATUS.NONE),
-  );
+  const numCategories = game.categories.length;
+  const regionWidth = game.categories[0].length;
+  const regionSize = regionWidth ** 2;
+
+  const getEmptySquares = () => {
+    const emptySquares = new Map();
+    for (let i = numCategories - 1; i >= 0; i--) {
+      emptySquares.set(i, new Map());
+      for (let j = 0; j < i; j++) {
+        emptySquares.get(i).set(j, Array(regionSize).fill(SQUARE_STATUS.NONE));
+      }
+    }
+
+    return emptySquares;
+  };
+
+  const [squares, setSquares] = useState(getEmptySquares());
   const [lastClickedSquare, setLastClickedSquare] = useState(0);
   const [lastClickedRegion, setLastClickedRegion] = useState(REGION.CENTER);
-  const [prevSquares, setPrevSquares] = useState(
-    Array(game.size).fill(SQUARE_STATUS.NONE),
-  );
-  const [prevSquaresLeft, setPrevSquaresLeft] = useState(
-    Array(game.size).fill(SQUARE_STATUS.NONE),
-  );
-  const [prevSquaresBottom, setPrevSquaresBottom] = useState(
-    Array(game.size).fill(SQUARE_STATUS.NONE),
-  );
+  const [prevSquares, setPrevSquares] = useState(getEmptySquares());
   const [status, setStatus] = useState("");
   const [hintsOpen, setHintsOpen] = useState(false);
   const toggleHints = () => setHintsOpen((prev) => !prev);
@@ -160,76 +173,51 @@ const Board = () => {
   const solved = useMemo(() => {
     let solved = true;
 
-    for (let i = 0; i < game.answers.length; i++) {
-      let answer = game.answers[i];
-      if (
-        squares[answer[0]] !== SQUARE_STATUS.YES ||
-        (squaresLeft[answer[1]] !== SQUARE_STATUS.YES &&
-          squaresBottom[answer[2]] !== SQUARE_STATUS.YES) ||
-        (squaresLeft[answer[1]] === SQUARE_STATUS.YES &&
-          squaresBottom[answer[2]] === SQUARE_STATUS.NO) ||
-        (squaresLeft[answer[1]] === SQUARE_STATUS.NO &&
-          squaresBottom[answer[2]] === SQUARE_STATUS.YES)
-      ) {
-        solved = false;
-        break;
+    for (const i in game.answers) {
+      const answer = game.answers[i];
+      for (const j in answer) {
+        for (const k in answer) {
+          if (j === k) continue;
+          const region = [Math.max(j, k), Math.min(j, k)];
+          const row = game.categories[region[1]].indexOf(answer[region[1]]);
+          const col = game.categories[region[0]].indexOf(answer[region[0]]);
+          const index = row * regionWidth + col;
+          if (
+            squares.get(region[0]).get(region[1])[index] !== SQUARE_STATUS.YES
+          ) {
+            solved = false;
+            break;
+          }
+        }
       }
     }
     return solved;
-  }, [squares, squaresLeft, squaresBottom, game.answers]);
+  }, [squares, game.answers]);
 
   const handleClick = (i, region) => {
-    let regionSquares,
-      prevRegionSquares = [];
-
-    switch (region) {
-      case REGION.CENTER:
-        regionSquares = [...squares];
-        prevRegionSquares = [...prevSquares];
-        break;
-      case REGION.LEFT:
-        regionSquares = [...squaresLeft];
-        prevRegionSquares = [...prevSquaresLeft];
-        break;
-      case REGION.BOTTOM:
-        regionSquares = [...squaresBottom];
-        prevRegionSquares = [...prevSquaresBottom];
-        break;
-      default:
-        break;
-    }
+    const regionSquares = [...squares.get(region[0]).get(region[1])];
+    const prevRegionSquares = [...prevSquares.get(region[0]).get(region[1])];
 
     if (
       i === lastClickedSquare &&
-      region === lastClickedRegion &&
+      equal(region, lastClickedRegion) &&
       regionSquares[i] === SQUARE_STATUS.YES
     ) {
       prevRegionSquares[i] = (regionSquares[i] + 1) % 3;
-      switch (region) {
-        case REGION.CENTER:
-          setSquares(prevRegionSquares);
-          break;
-        case REGION.LEFT:
-          setSquaresLeft(prevRegionSquares);
-          break;
-        case REGION.BOTTOM:
-          setSquaresBottom(prevRegionSquares);
-          break;
-        default:
-          break;
-      }
+      const newSquares = structuredClone(squares);
+      newSquares.get(region[0]).set(region[1], prevRegionSquares);
+      setSquares(newSquares);
       setStatus("");
       return;
     }
-    const LastSquares = [...regionSquares];
 
     regionSquares[i] = (regionSquares[i] + 1) % 3;
 
     if (regionSquares[i] === SQUARE_STATUS.YES) {
       let otherGreen = false;
-      let startRow = Math.floor(i / 5) * 5;
+      let startRow = Math.floor(i / regionWidth) * regionWidth;
 
-      for (let k = startRow; k < startRow + 5; k++) {
+      for (let k = startRow; k < startRow + regionWidth; k++) {
         if (k !== i && regionSquares[k] === SQUARE_STATUS.NONE) {
           regionSquares[k] = SQUARE_STATUS.NO;
         } else if (k !== i && regionSquares[k] === SQUARE_STATUS.YES) {
@@ -239,8 +227,8 @@ const Board = () => {
 
       if (!otherGreen) {
         let offset = i - startRow;
-        for (let j = 0; j < 5; j++) {
-          let k = j * 5 + offset;
+        for (let j = 0; j < regionWidth; j++) {
+          let k = j * regionWidth + offset;
           if (k !== i && regionSquares[k] === SQUARE_STATUS.NONE) {
             regionSquares[k] = SQUARE_STATUS.NO;
           } else if (k !== i && regionSquares[k] === SQUARE_STATUS.YES) {
@@ -256,61 +244,33 @@ const Board = () => {
         return;
       }
     }
-    switch (region) {
-      case REGION.CENTER:
-        setSquares(regionSquares);
-        setPrevSquares(LastSquares);
-        break;
-      case REGION.LEFT:
-        setSquaresLeft(regionSquares);
-        setPrevSquaresLeft(LastSquares);
-        break;
-      case REGION.BOTTOM:
-        setSquaresBottom(regionSquares);
-        setPrevSquaresBottom(LastSquares);
-        break;
-      default:
-        break;
-    }
+    const newSquares = structuredClone(squares);
+    newSquares.get(region[0]).set(region[1], [...regionSquares]);
+    setPrevSquares(structuredClone(squares));
+    setSquares(newSquares);
     setLastClickedSquare(i);
     setLastClickedRegion(region);
     setStatus("");
   };
 
   const clearBoard = () => {
-    setLastClickedRegion();
-    setPrevSquares([...squares]);
-    setPrevSquaresLeft([...squaresLeft]);
-    setPrevSquaresBottom([...squaresBottom]);
-    setSquares(Array(game.size).fill(SQUARE_STATUS.NONE));
-    setSquaresBottom(Array(game.size).fill(SQUARE_STATUS.NONE));
-    setSquaresLeft(Array(game.size).fill(SQUARE_STATUS.NONE));
+    setLastClickedSquare(null);
+    setPrevSquares(structuredClone(squares));
+    setSquares(getEmptySquares());
     setLastClickedRegion(null);
   };
 
   const undoBoard = () => {
-    switch (lastClickedRegion) {
-      case REGION.CENTER:
-        setSquares([...prevSquares]);
-        break;
-      case REGION.LEFT:
-        setSquaresLeft([...prevSquaresLeft]);
-        break;
-      case REGION.BOTTOM:
-        setSquaresBottom([...prevSquaresBottom]);
-        break;
-      default:
-        setSquares([...prevSquares]);
-        setSquaresLeft([...prevSquaresLeft]);
-        setSquaresBottom([...prevSquaresBottom]);
-    }
+    setSquares(structuredClone(prevSquares));
   };
 
   const renderTopLabels = () => {
     var labelList = [];
     labelList.push(<Label />);
-    for (let i = 0; i < game.topLabels.length; i++) {
-      labelList.push(<Label position="top">{game.topLabels[i]}</Label>);
+    for (let i = numCategories - 1; i > 0; i--) {
+      for (let j = 0; j < regionWidth; j++) {
+        labelList.push(<Label position="top">{game.categories[i][j]}</Label>);
+      }
     }
 
     return <div className="topLabels">{labelList}</div>;
@@ -318,11 +278,31 @@ const Board = () => {
 
   const renderSideLabels = () => {
     var labelList = [];
-    for (let i = 0; i < game.sideLabels.length; i++) {
-      labelList.push(<Label position="side">{game.sideLabels[i]}</Label>);
+    for (let i = 0; i < numCategories - 1; i++) {
+      for (let j = 0; j < regionWidth; j++) {
+        labelList.push(<Label position="side">{game.categories[i][j]}</Label>);
+      }
     }
 
     return <div style={{ display: "grid" }}>{labelList}</div>;
+  };
+
+  const renderBoardSegments = () => {
+    var segmentList = [];
+    for (let i = numCategories - 1; i >= 0; i--) {
+      const column = [];
+      for (let j = 0; j < i; j++) {
+        column.push(
+          <BoardSegment
+            region={[i, j]}
+            squares={squares.get(i).get(j)}
+            onClick={handleClick}
+          />,
+        );
+      }
+      segmentList.push(i === 0 ? column : <div>{column}</div>);
+    }
+    return segmentList;
   };
 
   const hints = useMemo(
@@ -344,12 +324,12 @@ const Board = () => {
           Hints
         </MobileMenuButton>
       </Toolbar>
-      <Fade in={solved}>
-        <SnackbarAlert className={"CorrectText"}>
+      <Fade in={solved} unmountOnExit>
+        <SnackbarAlert severity="success">
           <Typography>"Solution Correct!</Typography>
         </SnackbarAlert>
       </Fade>
-      <Fade in={status?.length} unmountOnExit>
+      <Fade in={Boolean(status?.length)} unmountOnExit>
         <SnackbarAlert
           severity="error"
           className="errorText"
@@ -363,23 +343,7 @@ const Board = () => {
           {renderTopLabels()}
           <div style={{ display: "flex" }}>
             {renderSideLabels()}
-            <div>
-              <BoardSegment
-                region={REGION.CENTER}
-                squares={squares}
-                onClick={handleClick}
-              />
-              <BoardSegment
-                region={REGION.BOTTOM}
-                squares={squaresBottom}
-                onClick={handleClick}
-              />
-            </div>
-            <BoardSegment
-              region={REGION.LEFT}
-              squares={squaresLeft}
-              onClick={handleClick}
-            />
+            {renderBoardSegments()}
           </div>
         </div>
         <DesktopSidebar>{hints}</DesktopSidebar>

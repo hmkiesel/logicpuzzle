@@ -113,7 +113,10 @@ const Home = () => {
             >
               <ListItemButton>
                 <ListItemText
-                  primary={game.name}
+                  primary={
+                    game.description.substring(0, 30) +
+                    (game.description.length > 30 ? "..." : "")
+                  }
                   secondary={`difficulty: ${game.difficulty}`}
                   slotProps={{
                     secondary: {

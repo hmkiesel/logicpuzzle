@@ -36,7 +36,11 @@ const BoardSegment = (props) => {
       for (let j = 0; j < gridSize; j++) {
         cols.push(renderSquare(i * gridSize + j, props.region));
       }
-      rows.push(<div className="board-row">{cols}</div>);
+      rows.push(
+        <div className="board-row" style={{ minWidth: "max-content" }}>
+          {cols}
+        </div>,
+      );
     }
     return rows;
   }, [props.squares]);
