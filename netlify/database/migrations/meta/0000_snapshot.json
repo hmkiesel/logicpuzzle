@@ -1,5 +1,5 @@
 {
-  "id": "9ec9c1e7-511c-4d0d-b8a1-5084674e7f53",
+  "id": "f745ddd1-2b58-418b-86b3-bcd4b48f4b19",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -22,11 +22,9 @@
         },
         "difficulty": {
           "name": "difficulty",
-          "type": "difficulty",
-          "typeSchema": "public",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true,
-          "default": "'medium'"
+          "notNull": true
         },
         "size": {
           "name": "size",
@@ -81,26 +79,11 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "size_regex_check": {
-          "name": "size_regex_check",
-          "value": "\"puzzles\".\"size\" ~ '^[0-9]\\*[0-9]$'"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     }
   },
-  "enums": {
-    "public.difficulty": {
-      "name": "difficulty",
-      "schema": "public",
-      "values": [
-        "easy",
-        "medium",
-        "hard"
-      ]
-    }
-  },
+  "enums": {},
   "schemas": {},
   "sequences": {},
   "roles": {},
