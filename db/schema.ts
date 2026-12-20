@@ -9,6 +9,7 @@ import {
 import { sql } from "drizzle-orm/sql";
 
 export const difficultyEnum = pgEnum("difficulty", ["easy", "medium", "hard"]);
+export type Difficulty = (typeof difficultyEnum.enumValues)[number];
 
 export const puzzles = pgTable(
   "puzzles",
