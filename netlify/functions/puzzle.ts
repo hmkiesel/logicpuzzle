@@ -1,7 +1,7 @@
 import type { Config, Context } from "@netlify/functions";
 import { eq } from "drizzle-orm";
-import { db } from "../../db/index.js";
-import { puzzles } from "../../db/schema.js";
+import { db } from "../../db/index";
+import { puzzles } from "../../db/schema";
 
 // GET /api/puzzles/:id — full puzzle record used by the game board
 export default async (req: Request, context: Context) => {

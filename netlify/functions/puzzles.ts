@@ -1,7 +1,7 @@
 import type { Config } from "@netlify/functions";
 import { asc } from "drizzle-orm";
-import { db } from "../../db/index.js";
-import { puzzles } from "../../db/schema.js";
+import { db } from "../../db/index";
+import { puzzles } from "../../db/schema";
 
 // GET /api/puzzles — summary list for the home page
 export default async (req: Request) => {
