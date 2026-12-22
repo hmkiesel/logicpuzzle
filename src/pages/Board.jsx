@@ -1,11 +1,13 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useLoaderData } from "react-router";
 import equal from "fast-deep-equal";
+import { Check } from "@mui/icons-material";
 import CloseIcon from "@mui/icons-material/Close";
 import { styled } from "@mui/material/styles";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
+import { CircularProgress } from "@mui/material";
 import Drawer from "@mui/material/Drawer";
 import Fade from "@mui/material/Fade";
 import IconButton from "@mui/material/IconButton";
@@ -168,6 +170,9 @@ const Board = () => {
   const [prevSquares, setPrevSquares] = useState(getEmptySquares());
   const [status, setStatus] = useState("");
   const [hintsOpen, setHintsOpen] = useState(false);
+  const [solveSaved, setSolveSaved] = useState(false);
+  const mounted = useRef(false);
+
   const toggleHints = () => setHintsOpen((prev) => !prev);
 
   const solved = useMemo(() => {
@@ -193,6 +198,40 @@ const Board = () => {
     }
     return solved;
   }, [squares, game.answers]);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (solved && !solveSaved) {
+      fetch("/api/solve", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ puzzleId: game.id }),
+      })
+        .then((res) => {
+          if (!res.ok) {
+            throw new Error(
+              `Failed to save puzzle solve record for user: ${res.status}`,
+            );
+          }
+          if (mounted.current) {
+            setSolveSaved(true);
+          }
+        })
+        .catch((error) => {
+          if (mounted.current) {
+            setStatus(error);
+          }
+        });
+    }
+  }, [solved, solveSaved]);
 
   const handleClick = (i, region) => {
     const regionSquares = [...squares.get(region[0]).get(region[1])];
@@ -326,7 +365,17 @@ const Board = () => {
       </Toolbar>
       <Fade in={solved} unmountOnExit>
         <SnackbarAlert severity="success">
-          <Typography>"Solution Correct!</Typography>
+          <Typography>Solution Correct!</Typography>
+          <Box sx={{ display: "flex" }}>
+            <Typography variant="body2" sx={{ marginRight: "5px" }}>
+              {solveSaved ? "Saved" : "Saving"}
+            </Typography>
+            {solveSaved ? (
+              <Check fontSize="small" />
+            ) : (
+              <CircularProgress size={20} color="inherit" />
+            )}
+          </Box>
         </SnackbarAlert>
       </Fade>
       <Fade in={Boolean(status?.length)} unmountOnExit>
