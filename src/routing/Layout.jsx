@@ -1,10 +1,20 @@
 import React from "react";
-import { useNavigate, Outlet } from "react-router";
+import { useNavigate, Outlet, useLocation } from "react-router";
 import { Home } from "@mui/icons-material";
 import { styled } from "@mui/material/styles";
-import { AppBar, Box, Button, IconButton, Paper, Toolbar } from "@mui/material";
-import { useTheme } from "./theme/ThemeContext";
-import "./App.css";
+import {
+  AppBar,
+  Box,
+  Button,
+  CircularProgress,
+  IconButton,
+  Paper,
+  Toolbar,
+  Typography,
+} from "@mui/material";
+import { useTheme } from "../theme/ThemeContext";
+import authClient from "../auth/authClient";
+import "../App.css";
 
 const Wrapper = styled("div", { name: "Game", slot: "wrapper" })((props) => ({
   background: props.theme.background.main,
@@ -48,11 +58,17 @@ const AppToolbar = styled(Toolbar, { name: "Game", slot: "toolbar" })(
 
 const Layout = () => {
   const ThemeState = useTheme();
+  const { data: session, isPending } = authClient.useSession();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleSignOut = () => {
+    authClient.signOut();
+  };
 
   return (
     <Wrapper>
-      <AppBar position="static">
+      <AppBar position="sticky">
         <AppToolbar>
           <IconButton onClick={() => navigate("/")} color="inherit">
             <Home />
@@ -60,6 +76,33 @@ const Layout = () => {
           <Button color="inherit" onClick={() => ThemeState.toggle()}>
             {ThemeState.dark ? "Light Mode" : "Dark Mode"}
           </Button>
+          <Box sx={{ flexGrow: 1 }} />
+          <div>
+            {isPending ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : session ? (
+              <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                <Typography variant="body2">{session.user.name}</Typography>
+                <Button
+                  color="inherit"
+                  variant="outlined"
+                  size="small"
+                  onClick={handleSignOut}
+                >
+                  Sign Out
+                </Button>
+              </Box>
+            ) : (
+              <Button
+                color="inherit"
+                onClick={() =>
+                  navigate("/login", { state: { from: location } })
+                }
+              >
+                Sign In
+              </Button>
+            )}
+          </div>
         </AppToolbar>
       </AppBar>
       <Page>

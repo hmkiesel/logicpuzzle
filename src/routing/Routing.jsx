@@ -1,6 +1,7 @@
 import { createBrowserRouter, RouterProvider } from "react-router";
-import Board from "./pages/Board";
-import Home from "./pages/Home";
+import Board from "../pages/Board";
+import Home from "../pages/Home";
+import Login from "../pages/Login";
 import Layout from "./Layout";
 
 const router = createBrowserRouter([
@@ -24,6 +25,10 @@ const router = createBrowserRouter([
           }
           return res.json();
         },
+      },
+      {
+        path: "login",
+        element: <Login />,
       },
     ],
   },
