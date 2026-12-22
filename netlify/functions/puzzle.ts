@@ -2,6 +2,7 @@ import type { Config, Context } from "@netlify/functions";
 import { eq } from "drizzle-orm";
 import { db } from "../../db/index";
 import { puzzles } from "../../db/schema";
+import { Puzzle } from "./types";
 
 // GET /api/puzzles/:id — full puzzle record used by the game board
 export default async (req: Request, context: Context) => {
@@ -9,17 +10,8 @@ export default async (req: Request, context: Context) => {
     return new Response("Method not allowed", { status: 405 });
   }
 
-  const [puzzle] = await db
-    .select({
-      id: puzzles.id,
-      description: puzzles.description,
-      difficulty: puzzles.difficulty,
-      size: puzzles.size,
-      hints: puzzles.hints,
-      categories: puzzles.categories,
-      categoryNames: puzzles.categoryNames,
-      answers: puzzles.answers,
-    })
+  const [puzzle]: Puzzle[] = await db
+    .select()
     .from(puzzles)
     .where(eq(puzzles.id, context.params.id));
 

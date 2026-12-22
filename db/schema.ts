@@ -160,5 +160,3 @@ export const solvedPuzzlesRelations = relations(solvedPuzzles, ({ one }) => ({
     references: [puzzles.id],
   }),
 }));
-
-export type Puzzle = typeof puzzles.$inferSelect;

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link as RouterLink } from "react-router";
+import CheckCircle from "@mui/icons-material/CheckCircle";
 import {
   Typography,
   List,
@@ -11,12 +12,14 @@ import {
   CircularProgress,
   Alert,
   Backdrop,
+  ListItemIcon,
+  Tooltip,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
+import { PuzzleDefinition } from "../../netlify/functions/types";
 import FilterMenu, { FilterDef } from "../components/FilterMenu";
 import { DIFFICULTY, SIZES } from "../components/constants";
 import { Theme } from "../theme/Theme";
-import { Puzzle } from "../../db/schema";
 
 const GameListItem = styled(ListItem)<{ difficulty: DIFFICULTY }>(({
   difficulty,
@@ -58,7 +61,7 @@ const DIFFICULTY_OPTIONS = Object.values(DIFFICULTY).map((value) => ({
 }));
 
 const Home = () => {
-  const [games, setGames] = useState<Puzzle[]>([]);
+  const [games, setGames] = useState<PuzzleDefinition[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [difficultyFilter, setDifficultyFilter] = useState<DIFFICULTY[]>([]);
@@ -173,6 +176,18 @@ const Home = () => {
               difficulty={game.difficulty as DIFFICULTY}
             >
               <ListItemButton component={RouterLink} to={`/game/${game.id}`}>
+                <ListItemIcon
+                  sx={{
+                    color: "inherit",
+                    opacity: "0.45",
+                  }}
+                >
+                  {game.solved ? (
+                    <Tooltip title="Solved">
+                      <CheckCircle />
+                    </Tooltip>
+                  ) : null}
+                </ListItemIcon>
                 <ListItemText
                   primary={
                     game.description.substring(0, 30) +
